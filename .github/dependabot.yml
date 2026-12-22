@@ -9,3 +9,9 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    ignore:
+      # Temporarily pinned to a controller-runtime main pseudo-version (supports k8s.io v0.38).
+      # It sorts below v0.25.3, so keep dependabot from "upgrading" back to v0.25.x.
+      # Remove once v0.26.0 is released.
+      - dependency-name: "sigs.k8s.io/controller-runtime"
+        versions: ["< 0.26.0"]

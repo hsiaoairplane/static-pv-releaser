@@ -1,5 +1,5 @@
 # Build stage — run on the native build platform and cross-compile
-FROM --platform=$BUILDPLATFORM golang:1.26 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27 AS builder
 
 # Provided automatically by buildx
 ARG TARGETOS
