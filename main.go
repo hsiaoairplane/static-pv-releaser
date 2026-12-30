@@ -13,7 +13,6 @@ import (
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	storagehelpers "k8s.io/component-helpers/storage/volume"
-	"k8s.io/kubernetes/pkg/controller/volume/events"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
@@ -42,6 +41,12 @@ var (
 		[]string{"pv"},
 	)
 )
+
+// failedBindingReason is the reason of the event the PersistentVolume controller
+// emits when a claim cannot be bound. It mirrors events.FailedBinding from
+// k8s.io/kubernetes, which is not meant to be imported as a library and carries
+// advisories without a fixed version.
+const failedBindingReason = "FailedBinding"
 
 type PVCReclaimerReconciler struct {
 	client.Client
@@ -155,7 +160,7 @@ func (r *PVCReclaimerReconciler) hasBindingConflictEvent(
 		if ev.InvolvedObject.Name != pvc.Name {
 			continue
 		}
-		if ev.Reason != events.FailedBinding {
+		if ev.Reason != failedBindingReason {
 			continue
 		}
 		if strings.Contains(ev.Message, "already bound") {
